@@ -42,9 +42,10 @@ npm run dev          # http://localhost:5173
 ## Deploy on Vercel
 
 1. In Vercel, choose **Add New → Project** and import this GitHub repository.
-2. Leave **Root Directory** as the repository root. `vercel.json` sets everything else: it installs
-   `dashboard/`, builds the data from the CSV and images, builds the app and serves `dashboard/dist`,
-   with client-side routing and caching headers.
+2. **Root Directory** can be the repository root or `dashboard` (Vercel's suggestion); both work.
+   `vercel.json` (root) and `dashboard/vercel.json` make Vercel build the data from the CSV and images
+   first (`npm run build:all`), then the app, with client-side routing and caching headers. Leave the
+   other build settings at their defaults; the files override them.
 3. Click **Deploy**. Every push to `main` redeploys.
 
 ## Updating the data
