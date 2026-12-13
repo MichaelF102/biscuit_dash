@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { TYPE_GROUPS, type Product } from "../lib/types";
-import { fmt, type NumericKey } from "../lib/fields";
+import { fmt, type NumericKey, grams } from "../lib/fields";
 import { mean, values } from "../lib/stats";
 import { useProductDrawer } from "../lib/hooks";
 
@@ -80,7 +80,7 @@ function build(rows: Product[]): Insight[] {
       n: sugarGroups.reduce((s, g) => s + g.n, 0),
       text: (
         <>
-          <strong>{noun(top.group)}</strong> have the most sugar: <strong>{fmt(top.avg, "sugars")}</strong> of their weight on average (n = {top.n}),
+          <strong>{noun(top.group)}</strong> have the most sugar: <strong>{fmt(top.avg, "sugars", true)}</strong> of their weight on average ({grams(top.avg)} per 100 g) (n = {top.n}),
           against {fmt(bottom.avg, "sugars")} for {noun(bottom.group).toLowerCase()} (n = {bottom.n}).
         </>
       ),

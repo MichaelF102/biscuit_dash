@@ -165,7 +165,7 @@ function SugarNote({ sugars, added }: { sugars: number; added: number | null }) 
   return (
     <section className="rounded-xl border border-l-4 border-line border-l-wine bg-card px-4 py-3">
       <p className="text-sm">
-        <span className="text-2xl font-semibold tabular">{fmt(sugars, "sugars")}</span> <span className="font-medium">of this biscuit is sugar</span>
+        <span className="text-2xl font-semibold tabular">{fmt(sugars, "sugars", true)}</span> <span className="font-medium">of this biscuit is sugar</span>
       </p>
       <p className="mt-1 text-sm text-muted">
         {sugars.toLocaleString("en-IN", { maximumFractionDigits: 1 })} g of sugar in every 100 g, about{" "}

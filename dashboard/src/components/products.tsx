@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Product } from "../lib/types";
-import { fmt } from "../lib/fields";
+import { fmt, grams } from "../lib/fields";
 import { mean, values } from "../lib/stats";
 import { useCompare, useProductDrawer } from "../lib/hooks";
 import { CompanyBadge, EmptyState } from "./ui";
@@ -59,11 +59,12 @@ export function ProductImage({ product, className = "", eager = false }: { produ
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="min-w-0">
       <div className="text-[11px] uppercase tracking-wide text-faint">{label}</div>
       <div className={`truncate text-sm tabular ${value === "No data" ? "italic text-faint" : "font-medium text-ink"}`}>{value}</div>
+      {sub && <div className="truncate text-[11px] text-muted tabular">{sub}</div>}
     </div>
   );
 }
@@ -90,7 +91,7 @@ export function ProductCard({ product }: { product: Product }) {
         </button>
         <div className="mt-auto grid grid-cols-3 gap-1.5 border-t border-line pt-2">
           <Stat label="kcal" value={product.energy != null ? String(Math.round(product.energy)) : "No data"} />
-          <Stat label="Sugar" value={fmt(product.sugars, "sugars")} />
+          <Stat label="Sugar" value={fmt(product.sugars, "sugars", true)} sub={product.sugars != null ? grams(product.sugars) : undefined} />
           <Stat label="Protein" value={fmt(product.protein, "protein")} />
         </div>
         <label className="-my-1 flex cursor-pointer items-center gap-2 py-1.5 text-xs text-muted">

@@ -12,7 +12,7 @@ import { CompanyBadge, EmptyState } from "./ui";
 
 const num = (key: NumericKey): ColumnDef<Product> => ({
   id: key,
-  header: `${NUMERIC[key].short}${NUMERIC[key].unit && NUMERIC[key].unit !== "₹" ? ` (${NUMERIC[key].unit})` : ""}`,
+  header: `${NUMERIC[key].short}${NUMERIC[key].unit === "%" ? " (g/100 g)" : NUMERIC[key].unit && NUMERIC[key].unit !== "₹" ? ` (${NUMERIC[key].unit})` : ""}`,
   // undefined (not null) so "No data" rows sort last in both directions
   accessorFn: (p) => p[key] ?? undefined,
   sortUndefined: "last",

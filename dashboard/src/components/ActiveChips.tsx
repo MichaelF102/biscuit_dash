@@ -23,7 +23,7 @@ function chips(f: Filters, hideCompany?: boolean): Chip[] {
   }
   for (const [k, r] of Object.entries(f.ranges) as [NumericKey, Filters["ranges"][NumericKey]][]) {
     if (!r || (r.min == null && r.max == null)) continue;
-    const text = r.min != null && r.max != null ? `${fmt(r.min, k)} – ${fmt(r.max, k)}` : r.min != null ? `≥ ${fmt(r.min, k)}` : `≤ ${fmt(r.max, k)}`;
+    const text = r.min != null && r.max != null ? `${fmt(r.min, k, true)} – ${fmt(r.max, k, true)}` : r.min != null ? `≥ ${fmt(r.min, k, true)}` : `≤ ${fmt(r.max, k, true)}`;
     out.push({ key: `r:${k}`, label: `${NUMERIC[k].short} ${text}`, remove: (x) => ({ ...x, ranges: { ...x.ranges, [k]: undefined } }) });
   }
   for (const k of f.include) out.push({ key: `i:${k}`, label: `With ${FLAGS[k].toLowerCase()}`, remove: (x) => ({ ...x, include: x.include.filter((y) => y !== k) }) });

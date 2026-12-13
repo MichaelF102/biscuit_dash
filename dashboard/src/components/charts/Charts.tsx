@@ -280,7 +280,7 @@ export function NutrientsByType({ rows, setFilters }: ChartProps) {
                           cursor={setFilters ? "pointer" : undefined}
                           onClick={(d: { payload?: { group: string } }) => setFilters && d?.payload && setFilters((f) => ({ ...f, group: toggle(f.group, d.payload!.group) }))}
                         >
-                          <LabelList dataKey="avg" content={endLabel(data, (v) => strip(fmt(v, k)))} />
+                          <LabelList dataKey="avg" content={endLabel(data, (v) => strip(fmt(v, k, true)))} />
                         </Bar>
                       </BarChart>
                     </ResponsiveContainer>
@@ -394,7 +394,7 @@ export function TopTen({ rows }: ChartProps) {
                 />
                 <Bar dataKey="v" radius={[0, 4, 4, 0]} isAnimationActive={false} cursor="pointer" onClick={(d: { payload?: { product: Product } }) => d?.payload && open(d.payload.product)}>
                   {data.map((d) => <Cell key={d.id} fill={companyColor(d.product.company)} />)}
-                  <LabelList dataKey="v" position="right" fontSize={12} fill={INK} formatter={(v: number) => strip(fmt(v, m.key))} />
+                  <LabelList dataKey="v" position="right" fontSize={12} fill={INK} formatter={(v: number) => strip(fmt(v, m.key, true))} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -445,7 +445,7 @@ export function NutrientByCompany({ rows, setFilters }: ChartProps) {
                 onClick={(d: { payload?: { company: string } }) => setFilters && d?.payload && setFilters((f) => ({ ...f, company: toggle(f.company, d.payload!.company) }))}
               >
                 {data.map((d) => <Cell key={d.company} fill={companyColor(d.company)} />)}
-                <LabelList dataKey="avg" content={endLabel(data, (v) => strip(fmt(v, key)))} />
+                <LabelList dataKey="avg" content={endLabel(data, (v) => strip(fmt(v, key, true)))} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

@@ -51,13 +51,20 @@ export function unitText(key: NumericKey): string {
   return PER_100G.includes(key) ? `${f.unit}/100 g` : f.unit;
 }
 
-export function fmt(value: number | null | undefined, key: NumericKey): string {
+/** Sugar values are % of the biscuit's weight, shown with grams per 100 g: "20.2% (20.2 g)".
+ *  `short` drops the grams where space is tight (chart bar labels, filter chips). */
+export function fmt(value: number | null | undefined, key: NumericKey, short = false): string {
   if (value == null) return "No data";
   const f = NUMERIC[key];
   const n = value.toLocaleString("en-IN", { maximumFractionDigits: f.decimals, minimumFractionDigits: 0 });
   if (f.unit === "₹") return `₹${n}`;
-  if (f.unit === "%") return `${n}%`;
+  if (f.unit === "%") return short ? `${n}%` : `${n}% (${n} g)`;
   return f.unit ? `${n} ${f.unit}` : n;
+}
+
+/** Grams per 100 g, e.g. "20.2 g". */
+export function grams(v: number): string {
+  return `${v.toLocaleString("en-IN", { maximumFractionDigits: 1 })} g`;
 }
 
 export function value(p: Product, key: NumericKey): number | null {
