@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { CompareContext, DataContext, type DataState } from "./context";
 import { setCompanyOrder } from "./companies";
 import type { Dataset } from "./types";
+import { health, warnings } from "./health";
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<DataState>({ status: "loading" });
@@ -15,6 +16,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       })
       .then((data) => {
         if (!alive) return;
+        for (const p of data.products) {
+          p.health = health(p);
+          p.warn = warnings(p);
+        }
         const sizes = new Map<string, number>();
         for (const p of data.products) sizes.set(p.company, (sizes.get(p.company) ?? 0) + 1);
         const companies = [...sizes.keys()].sort((a, b) => sizes.get(b)! - sizes.get(a)! || a.localeCompare(b));

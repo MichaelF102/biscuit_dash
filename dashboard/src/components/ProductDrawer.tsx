@@ -1,6 +1,9 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useCompare, useData, useProductDrawer } from "../lib/hooks";
+import { useCompare, useData, useFilters, useProductDrawer } from "../lib/hooks";
+import { swaps, termRegex, WARN_KEYS, WARNINGS, type Swap } from "../lib/health";
+import type { Product } from "../lib/types";
+import { GradeScale, WarnBadges } from "./health";
 import { FLAGS, NUMERIC, PER_100G, SUGAR_LABEL, fmt } from "../lib/fields";
 import { FLAG_KEYS } from "../lib/types";
 import { CompanyBadge, NoData } from "./ui";
@@ -10,6 +13,7 @@ import { ProductImage } from "./products";
 export function ProductDrawer() {
   const data = useData();
   const { openId, close } = useProductDrawer();
+  const { filters } = useFilters();
   const compare = useCompare();
   const panel = useRef<HTMLDivElement>(null);
   const product = data.status === "ready" && openId ? data.byId.get(openId) : undefined;
@@ -98,6 +102,8 @@ export function ProductDrawer() {
             ))}
           </dl>
 
+          <HealthSection product={product} />
+
           {product.sugars != null && <SugarNote sugars={product.sugars} added={product.addedSugars ?? null} />}
 
           <section>
@@ -119,6 +125,8 @@ export function ProductDrawer() {
               <p className="text-sm text-faint italic">No nutrition data found for this product.</p>
             )}
           </section>
+
+          {data.status === "ready" && <Swaps product={product} all={data.data.products} />}
 
           <section>
             <h3 className="mb-2 text-sm font-semibold">Ingredient flags</h3>
@@ -144,7 +152,9 @@ export function ProductDrawer() {
 
           <section>
             <h3 className="mb-1 text-sm font-semibold">Ingredients{product.ingredientCount ? ` (${product.ingredientCount})` : ""}</h3>
-            <p className="text-sm leading-relaxed text-ink">{product.ingredients ?? <NoData text="No data" />}</p>
+            <p className="text-sm leading-relaxed text-ink">
+              {product.ingredients ? <Highlighted text={product.ingredients} terms={filters.ing} /> : <NoData text="No data" />}
+            </p>
           </section>
 
           <section className="space-y-1 text-sm">
@@ -190,4 +200,104 @@ function SugarNote({ sugars, added }: { sugars: number; added: number | null }) 
       </p>
     </section>
   );
+}
+
+/** Health grade with its scale, and the "high in" warnings with the rule behind each. */
+function HealthSection({ product }: { product: Product }) {
+  const known = WARN_KEYS.filter((k) => product.warn[k] != null);
+  return (
+    <section className="grid gap-4 rounded-xl border border-line bg-card px-4 py-3 sm:grid-cols-2">
+      <div>
+        <h3 className="mb-2 text-sm font-semibold">Health grade</h3>
+        {product.health ? (
+          <>
+            <GradeScale health={product.health} />
+            <p className="mt-2 text-xs text-muted">
+              {product.health.points} points (Nutri-Score style: lower is better).
+              {product.health.partial && " Fibre or protein is missing and counted as 0, so the grade may be a step too low."}
+            </p>
+          </>
+        ) : (
+          <p className="text-sm italic text-faint">Needs energy, sugar, saturated fat and sodium.</p>
+        )}
+      </div>
+      <div>
+        <h3 className="mb-2 text-sm font-semibold">Front-of-pack warnings</h3>
+        {known.length === 0 ? (
+          <p className="text-sm italic text-faint">Not enough data to check.</p>
+        ) : WARN_KEYS.some((k) => product.warn[k]) ? (
+          <WarnBadges warn={product.warn} />
+        ) : (
+          <p className="text-sm text-muted">None of the checked limits is exceeded.</p>
+        )}
+        <ul className="mt-2 space-y-0.5 text-xs text-muted">
+          {WARN_KEYS.map((k) => (
+            <li key={k}>
+              {WARNINGS[k].short}: {product.warn[k] == null ? "no data" : product.warn[k] ? "over the limit" : "within the limit"} ({WARNINGS[k].rule})
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function diff(v: number | null, unit: string, label: string): string | null {
+  if (v == null || Math.abs(v) < 0.5) return null;
+  const n = Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: unit === "mg" ? 0 : 1 });
+  return `${v < 0 ? "−" : "+"}${n} ${unit} ${label}`;
+}
+
+/** 2–3 products of the same type with less sugar or saturated fat and no worse a grade. */
+function Swaps({ product, all }: { product: Product; all: Product[] }) {
+  const { open } = useProductDrawer();
+  const list: Swap[] = swaps(product, all);
+  if (!list.length) return null;
+  return (
+    <section>
+      <h3 className="mb-1 text-sm font-semibold">Healthier swaps</h3>
+      <p className="mb-2 text-xs text-muted">
+        Other {product.typeGroup.toLowerCase()} biscuits with at least 1 g less sugar or saturated fat per 100 g, and no worse a grade.
+      </p>
+      <ul className="space-y-1.5">
+        {list.map((s) => (
+          <li key={s.product.id}>
+            <button
+              type="button"
+              onClick={() => open(s.product)}
+              className="flex w-full items-center gap-3 rounded-lg border border-line bg-card px-3 py-2 text-left hover:border-accent"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-ink">Try {s.product.name}</span>
+                <span className="block text-xs text-muted">
+                  {[diff(s.sugar, "g", "sugar"), diff(s.satFat, "g", "sat. fat"), diff(s.sodium, "mg", "sodium")].filter(Boolean).join(" · ")}
+                  {" "}per 100 g
+                </span>
+              </span>
+              {s.product.health && <span className="text-xs text-muted">Grade {s.product.health.grade}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Ingredient text with the searched terms marked. */
+function Highlighted({ text, terms }: { text: string; terms: string[] }) {
+  if (!terms.length) return <>{text}</>;
+  const res = terms.map((t) => new RegExp(termRegex(t).source, "gi"));
+  const marks: [number, number][] = [];
+  for (const re of res) for (const m of text.matchAll(re)) if (m[0]) marks.push([m.index!, m.index! + m[0].length]);
+  if (!marks.length) return <>{text}</>;
+  marks.sort((a, b) => a[0] - b[0]);
+  const out: ReactNode[] = [];
+  let at = 0;
+  for (const [a, b] of marks) {
+    if (a < at) continue;
+    out.push(<Fragment key={`t${a}`}>{text.slice(at, a)}</Fragment>, <mark key={`m${a}`} className="rounded bg-accent-soft px-0.5 font-semibold text-ink">{text.slice(a, b)}</mark>);
+    at = b;
+  }
+  out.push(<Fragment key="end">{text.slice(at)}</Fragment>);
+  return <>{out}</>;
 }

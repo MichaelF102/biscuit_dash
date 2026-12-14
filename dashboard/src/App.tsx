@@ -9,11 +9,13 @@ import { Explorer } from "./pages/Explorer";
 import { Compare } from "./pages/Compare";
 import { Companies, CompanyPage } from "./pages/Companies";
 import { About } from "./pages/About";
+import { Value } from "./pages/Value";
 import { ThemeControls } from "./components/ThemeControls";
 
 const NAV = [
   { to: "/", label: "Overview", end: true },
   { to: "/explorer", label: "Explorer" },
+  { to: "/value", label: "Value" },
   { to: "/compare", label: "Compare" },
   { to: "/companies", label: "Companies" },
   { to: "/about", label: "About" },
@@ -91,6 +93,7 @@ function Body() {
       <Routes>
         <Route path="/" element={<Overview />} />
         <Route path="/explorer" element={<Explorer />} />
+        <Route path="/value" element={<Value />} />
         <Route path="/compare" element={<Compare />} />
         <Route path="/companies" element={<Companies />} />
         <Route path="/companies/:slug" element={<CompanyPage />} />

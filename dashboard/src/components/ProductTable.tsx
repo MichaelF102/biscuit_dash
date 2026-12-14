@@ -9,6 +9,8 @@ import { FLAGS, NUMERIC, fmt, type NumericKey } from "../lib/fields";
 import { companyLabel } from "../lib/companies";
 import { useProductDrawer } from "../lib/hooks";
 import { CompanyBadge, EmptyState } from "./ui";
+import { GradeBadge, WarnBadges } from "./health";
+import { WARN_KEYS, WARNINGS } from "../lib/health";
 
 const num = (key: NumericKey): ColumnDef<Product> => ({
   id: key,
@@ -33,6 +35,21 @@ const COLUMNS: ColumnDef<Product>[] = [
     cell: (c) => <span className="font-medium">{c.row.original.name}</span>,
   },
   { id: "company", header: "Company", accessorFn: (p) => companyLabel(p.company), cell: (c) => <CompanyBadge company={c.row.original.company} small /> },
+  {
+    id: "grade",
+    header: "Grade",
+    // sorts by points, so A (lowest) comes first ascending; no grade sorts last
+    accessorFn: (p) => p.health?.points ?? undefined,
+    sortUndefined: "last",
+    sortingFn: "basic",
+    cell: (c) => <GradeBadge health={c.row.original.health} size="xs" showNone />,
+  },
+  {
+    id: "highIn",
+    header: "High in",
+    accessorFn: (p) => WARN_KEYS.filter((k) => p.warn[k]).length,
+    cell: (c) => <WarnBadges warn={c.row.original.warn} compact />,
+  },
   { id: "brand", header: "Brand", accessorFn: (p) => p.brand },
   { id: "type", header: "Type", accessorFn: (p) => p.type ?? "" },
   { id: "flavour", header: "Flavour", accessorFn: (p) => p.flavour ?? "" },
@@ -57,7 +74,9 @@ function exportCsv(rows: Product[]) {
     "Added sugars (g)": p.addedSugars, "Fat (g)": p.fat, "Saturated fat (g)": p.satFat, "Trans fat (g)": p.transFat,
     "Fibre (g)": p.fibre, "Sodium (mg)": p.sodium, "Pack size": p.sku, "Pack (g)": p.packGrams,
     "MRP (retailer-listed, ₹)": p.mrp, "Price per 100 g (₹)": p.pricePer100g, "Protein per ₹10 (g)": p.proteinPerRupee10,
-    "Sugar level": p.sugarLevel, ...Object.fromEntries(Object.entries(FLAGS).map(([k, l]) => [l, p.flags[k as keyof typeof FLAGS] == null ? "" : p.flags[k as keyof typeof FLAGS] ? "Yes" : "No"])),
+    "Sugar level": p.sugarLevel, "Health grade": p.health?.grade ?? "", "Health points": p.health?.points ?? "",
+    ...Object.fromEntries(WARN_KEYS.map((k) => [WARNINGS[k].label, p.warn[k] == null ? "" : p.warn[k] ? "Yes" : "No"])),
+    ...Object.fromEntries(Object.entries(FLAGS).map(([k, l]) => [l, p.flags[k as keyof typeof FLAGS] == null ? "" : p.flags[k as keyof typeof FLAGS] ? "Yes" : "No"])),
     Ingredients: p.ingredients, "Data basis": p.dataBasis, Source: p.source, Notes: p.notes,
   }));
   const csv = Papa.unparse(data);

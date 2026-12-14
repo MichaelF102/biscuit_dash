@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useData, useFiltered } from "../lib/hooks";
 import { companyColor, companyLabel } from "../lib/companies";
@@ -5,9 +6,11 @@ import { fmt } from "../lib/fields";
 import { groupBy, mean, values } from "../lib/stats";
 import { FilteredLayout } from "../components/FilteredLayout";
 import { Gallery, KpiRow, ProductImage } from "../components/products";
-import { IngredientsByCompany, NutrientHistogram, NutrientsByType, PalmOilPie, PriceBar, SugarLevelPie, TopTen } from "../components/charts/Charts";
+import { GradeByCompany, IngredientsByCompany, WarningsByCompany, NutrientHistogram, NutrientsByType, PalmOilPie, PriceBar, SugarLevelPie, TopTen } from "../components/charts/Charts";
 import { Insights } from "../components/Insights";
 import { Card, EmptyState } from "../components/ui";
+import { GradeLetter } from "../components/health";
+import { averageGrade, WARN_KEYS, WARNINGS } from "../lib/health";
 
 export function Companies() {
   const data = useData();
@@ -19,6 +22,10 @@ export function Companies() {
         <h1 className="text-2xl font-semibold">Companies</h1>
         <p className="text-sm text-muted">Averages use only products with data (n shown). Nutrition is per 100 g.</p>
       </div>
+      <div className="grid gap-4 2xl:grid-cols-2">
+        <GradeByCompany rows={data.data.products} />
+        <WarningsByCompany rows={data.data.products} />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {data.companies.map((c) => {
           const ps = byCo.get(c)!;
@@ -26,6 +33,7 @@ export function Companies() {
           const sugars = values(ps, "sugars");
           const brands = new Set(ps.map((p) => p.brand)).size;
           const pics = ps.filter((p) => p.hasImage).slice(0, 3);
+          const grade = averageGrade(ps);
           return (
             <Link
               key={c}
@@ -39,13 +47,24 @@ export function Companies() {
               <div className="space-y-2 p-4">
                 <div className="flex items-center gap-2">
                   <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: companyColor(c) }} />
-                  <h2 className="text-lg font-semibold group-hover:text-accent">{companyLabel(c)}</h2>
+                  <h2 className="flex-1 text-lg font-semibold group-hover:text-accent">{companyLabel(c)}</h2>
+                  {grade && <GradeLetter grade={grade.grade} title={`Average health grade ${grade.grade} (${grade.points.toFixed(1)} points, n=${grade.n})`} />}
                 </div>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
                   <dt className="text-muted">Products</dt><dd className="text-right tabular">{ps.length}</dd>
                   <dt className="text-muted">Brands</dt><dd className="text-right tabular">{brands}</dd>
                   <dt className="text-muted">Avg energy</dt><dd className="text-right tabular">{energy.length ? `${fmt(mean(energy), "energy")} (n=${energy.length})` : "No data"}</dd>
                   <dt className="text-muted">Avg sugar %</dt><dd className="text-right tabular">{sugars.length ? `${fmt(mean(sugars), "sugars")} (n=${sugars.length})` : "No data"}</dd>
+                  <dt className="text-muted">Avg grade</dt><dd className="text-right tabular">{grade ? `${grade.grade}, ${grade.points.toFixed(1)} pts (n=${grade.n})` : "No data"}</dd>
+                  {WARN_KEYS.map((k) => {
+                    const known = ps.filter((p) => p.warn[k] != null);
+                    return (
+                      <Fragment key={k}>
+                        <dt className="text-muted">{WARNINGS[k].label}</dt>
+                        <dd className="text-right tabular">{known.length ? `${known.filter((p) => p.warn[k]).length} of ${known.length}` : "No data"}</dd>
+                      </Fragment>
+                    );
+                  })}
                   <dt className="text-muted">With image</dt><dd className="text-right tabular">{ps.filter((p) => p.hasImage).length}</dd>
                 </dl>
               </div>
@@ -105,6 +124,7 @@ export function CompanyPage() {
         <SugarLevelPie rows={rows} setFilters={setFilters} />
         <PalmOilPie rows={rows} setFilters={setFilters} />
       </div>
+      <WarningsByCompany rows={rows} setFilters={setFilters} />
       <NutrientsByType rows={rows} setFilters={setFilters} />
       <div className="grid gap-4 2xl:grid-cols-2">
         <TopTen rows={rows} />
