@@ -1,6 +1,5 @@
 import { FLAG_KEYS, type FlagKey, type Product } from "./types";
 import { RANGE_FILTERS, type NumericKey } from "./fields";
-import { GRADES, termRegex, WARN_KEYS, WARNINGS, type WarnKey } from "./health";
 
 export type Range = { min: number | null; max: number | null };
 
@@ -16,22 +15,6 @@ export const SUGAR_TAGS = {
 export type SugarTag = keyof typeof SUGAR_TAGS;
 export const SUGAR_TAG_KEYS = Object.keys(SUGAR_TAGS) as SugarTag[];
 
-/** "High in" checkboxes: every ticked one must hold (AND). */
-export const WARN_TAGS: Record<WarnKey | "none", { label: string; test: (p: Product) => boolean }> = {
-  sugar: { label: WARNINGS.sugar.label, test: (p) => p.warn.sugar === true },
-  satFat: { label: WARNINGS.satFat.label, test: (p) => p.warn.satFat === true },
-  sodium: { label: WARNINGS.sodium.label, test: (p) => p.warn.sodium === true },
-  none: { label: "No warnings (all three checked)", test: (p) => WARN_KEYS.every((k) => p.warn[k] === false) },
-};
-export const WARN_TAG_KEYS = Object.keys(WARN_TAGS) as (keyof typeof WARN_TAGS)[];
-
-const regexCache = new Map<string, RegExp>();
-function termRe(t: string): RegExp {
-  let re = regexCache.get(t);
-  if (!re) regexCache.set(t, (re = termRegex(t)));
-  return re;
-}
-
 export type Filters = {
   q: string;
   company: string[];
@@ -42,11 +25,6 @@ export type Filters = {
   sugar: string[];
   flavour: string[];
   basis: string[];
-  grade: string[];
-  warn: string[];
-  /** Ingredient terms the list must contain (all), and must not contain (any). */
-  ing: string[];
-  noing: string[];
   ranges: Partial<Record<NumericKey, Range>>;
   include: FlagKey[];
   exclude: FlagKey[];
@@ -54,10 +32,10 @@ export type Filters = {
 };
 
 export const EMPTY: Filters = {
-  q: "", company: [], brand: [], type: [], group: [], level: [], sugar: [], flavour: [], basis: [], grade: [], warn: [], ing: [], noing: [], ranges: {}, include: [], exclude: [], has: [],
+  q: "", company: [], brand: [], type: [], group: [], level: [], sugar: [], flavour: [], basis: [], ranges: {}, include: [], exclude: [], has: [],
 };
 
-const LIST_KEYS = ["company", "brand", "type", "group", "level", "sugar", "flavour", "basis", "grade", "warn", "ing", "noing"] as const;
+const LIST_KEYS = ["company", "brand", "type", "group", "level", "sugar", "flavour", "basis"] as const;
 const SEP = "|"; // values contain commas ("Butter, cumin"), never a pipe
 
 /** URL query string <-> filters, so a filtered view can be shared as a link. */
@@ -83,10 +61,6 @@ export function readFilters(params: URLSearchParams): Filters {
     sugar: list("sugar").filter((t) => (SUGAR_TAG_KEYS as string[]).includes(t)),
     flavour: list("flavour"),
     basis: list("basis"),
-    grade: list("grade").filter((g) => (GRADES as readonly string[]).includes(g)),
-    warn: list("warn").filter((w) => (WARN_TAG_KEYS as string[]).includes(w)),
-    ing: list("ing"),
-    noing: list("noing"),
     ranges,
     include: flags("with"),
     exclude: flags("without"),
@@ -145,10 +119,6 @@ export function applyFilters(products: Product[], f: Filters, skip?: keyof Filte
     if (skip !== "sugar") for (const t of f.sugar) if (!SUGAR_TAGS[t as SugarTag]?.test(p)) return false;
     if (skip !== "flavour" && f.flavour.length && !(p.flavour && f.flavour.includes(p.flavour))) return false;
     if (skip !== "basis" && f.basis.length && !(p.dataBasis && f.basis.includes(p.dataBasis))) return false;
-    if (skip !== "grade" && f.grade.length && !(p.health && f.grade.includes(p.health.grade))) return false;
-    if (skip !== "warn") for (const w of f.warn) if (!WARN_TAGS[w as keyof typeof WARN_TAGS]?.test(p)) return false;
-    if (skip !== "ing" && f.ing.length && !(p.ingredients && f.ing.every((t) => termRe(t).test(p.ingredients!)))) return false;
-    if (skip !== "noing" && f.noing.length && !(p.ingredients && !f.noing.some((t) => termRe(t).test(p.ingredients!)))) return false;
     for (const [key, r] of Object.entries(f.ranges) as [NumericKey, Range][]) {
       if (!r || (r.min == null && r.max == null)) continue;
       const v = p[key];

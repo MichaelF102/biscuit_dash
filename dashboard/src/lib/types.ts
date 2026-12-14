@@ -1,5 +1,3 @@
-import type { Health, Warnings } from "./health";
-
 export const NUTRIENT_KEYS = ["energy", "protein", "carbs", "sugars", "addedSugars", "fat", "satFat", "transFat", "fibre", "sodium"] as const;
 export type NutrientKey = (typeof NUTRIENT_KEYS)[number];
 
@@ -43,9 +41,6 @@ export type Product = {
   hasImage: boolean;
   hasNutrition: boolean;
   hasPrice: boolean;
-  /** Worked out in the browser when the data loads (lib/health.ts). */
-  health: Health | null;
-  warn: Warnings;
 } & Record<NutrientKey, number | null>;
 
 export type Dataset = { generatedAt: string; source: string; products: Product[] };

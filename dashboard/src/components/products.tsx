@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { GradeBadge, WarnBadges } from "./health";
 import type { Product } from "../lib/types";
 import { fmt, grams } from "../lib/fields";
 import { mean, values } from "../lib/stats";
@@ -139,10 +138,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="flex flex-1 flex-col gap-2 p-3">
         <div className="flex items-start justify-between gap-2">
           <CompanyBadge company={product.company} small />
-          <span className="flex items-center gap-1.5">
-            <span className="text-sm font-semibold text-ink tabular">{product.mrp != null ? `₹${product.mrp}` : ""}</span>
-            <GradeBadge health={product.health} size="xs" />
-          </span>
+          <span className="text-sm font-semibold text-ink tabular">{product.mrp != null ? `₹${product.mrp}` : ""}</span>
         </div>
         <button type="button" onClick={() => open(product)} className="text-left">
           <h3 className="line-clamp-2 font-semibold leading-snug text-ink group-hover:text-accent">{product.name}</h3>
@@ -150,7 +146,6 @@ export function ProductCard({ product }: { product: Product }) {
             {[product.type, product.sku].filter(Boolean).join(" · ") || " "}
           </p>
         </button>
-        <WarnBadges warn={product.warn} compact />
         <div className="mt-auto grid grid-cols-3 gap-1.5 border-t border-line pt-2">
           <Stat label="kcal" value={product.energy != null ? String(Math.round(product.energy)) : "No data"} />
           <Stat label="Sugar" value={fmt(product.sugars, "sugars", true)} sub={product.sugars != null ? grams(product.sugars) : undefined} />

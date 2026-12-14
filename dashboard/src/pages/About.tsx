@@ -97,14 +97,14 @@ export function About() {
             Every product that matches the filters. <strong>Gallery</strong> shows pack images with energy, sugar % and protein;{" "}
             <strong>Table</strong> shows all values, with sortable columns, a <em>Columns</em> menu to show or hide fields, 25/50/100
             rows per page and <em>Export filtered CSV</em>. Sort by company, name, lowest energy, lowest or highest sugar %,
-            most protein, best health grade or cheapest per 100 g. The table has <em>Grade</em> and <em>High in</em> columns.
+            most protein or cheapest per 100 g.
           </PageCard>
           <PageCard to="/compare" name="Compare">
             Up to four products side by side: a bar chart of the main nutrients and a table of every value, including price.
             Your choice is remembered in this browser.
           </PageCard>
           <PageCard to="/companies" name="Companies">
-            Health grade and warning charts that compare the companies, then one card per company with product count, brands, average energy and sugar %, average health grade and warning counts. Open a company to see its brands (click one
+            One card per company with product count, brands, average energy and sugar %. Open a company to see its brands (click one
             to filter), its own charts and its products, with the same filters as everywhere else.
           </PageCard>
         </div>
@@ -121,8 +121,6 @@ export function About() {
           </li>
           <li><strong>Brand</strong>, <strong>Detailed type</strong> and <strong>Flavour</strong>: long lists with a find box.</li>
           <li><strong>Nutrition and price</strong>: sliders for energy, protein, fat, sodium, price per 100 g and MRP. Drag the ends or type exact numbers.</li>
-          <li><strong>Health grade and warnings</strong>: grades A–E, and products high in sugar, saturated fat or sodium (or with no warnings).</li>
-          <li><strong>Ingredient search</strong>: find or exclude products by what the full ingredient list says. Ready-made searches cover hydrogenated fat, palm oil, tartrazine (INS 102), sunset yellow, caramel colour, maltitol, sucralose, invert syrup, MSG, soy/lecithin and artificial flavour; or type any word or INS number. Matches are highlighted in the product details.</li>
           <li><strong>Ingredients</strong>: for each ingredient (palm oil, whole grain, nuts, added colour and so on) choose Any, With or Without.</li>
           <li><strong>Data basis</strong> and <strong>Show only</strong>: where the figures came from; products with or without an image, with nutrition data or with a price.</li>
         </Items>
@@ -137,8 +135,6 @@ export function About() {
         <Items>
           <li>A large pack image with its source.</li>
           <li>Pack size, retailer-listed MRP, price per 100 g and sugar level.</li>
-          <li>The <strong>health grade</strong> on an A–E scale and any <strong>front-of-pack warnings</strong>, with the rule behind each.</li>
-          <li><strong>Healthier swaps</strong>: up to three biscuits of the same type with at least 1 g less sugar or saturated fat per 100 g and no worse a grade. Click one to open it.</li>
           <li>A <strong>sugar box</strong>: sugar as % of the biscuit, grams per 100 g, teaspoons and added sugar.</li>
           <li>The full nutrition table per 100 g, the ingredient list with its flags, the data source and notes.</li>
           <li><strong>Add to compare</strong> at the top. Close with the × button, the Esc key or by clicking outside.</li>
@@ -168,18 +164,6 @@ export function About() {
           <li><strong>Sugar %</strong> is the share of the biscuit’s weight that is sugar: grams of total sugars in 100 g of biscuit (20 g in 100 g = 20%). All {withSugar} sugar values come from per-100 g nutrition tables; per-serving tables were not used.</li>
           <li><strong>Percentages on packs are different.</strong> A pack’s “%” is usually the share of a daily allowance (RDA or GDA) in one serving of a few biscuits, so it looks much smaller than the share of the biscuit that is sugar. Compare biscuits by Sugar % here, or by the “per 100 g” column on the pack.</li>
           <li><strong>Sugar levels</strong> follow the UK front-of-pack thresholds: low ≤ 5%, medium 5–22.5%, high &gt; 22.5%.</li>
-          <li>
-            <strong>Health grade</strong> follows the Nutri-Score (2017) model for solid foods: 0–10 points each for energy, sugars,
-            saturated fat and sodium, minus 0–5 each for fibre and protein (protein does not count when the bad points reach 11).
-            Fruit, vegetable and nut content is not known and scores 0. Grades: A ≤ −1, B 0–2, C 3–10, D 11–18, E ≥ 19. A grade needs energy,
-            sugar, saturated fat and sodium; when fibre or protein is missing it counts as 0 and the grade is marked with *. It is an
-            independent estimate, not a grade printed by the maker. A company’s average grade is the grade of its mean points.
-          </li>
-          <li>
-            <strong>Front-of-pack warnings</strong> use the energy-share approach of FSSAI’s draft front-of-pack rules and the WHO/PAHO
-            nutrient profile: high in sugar when sugar gives more than 10% of the energy, high in saturated fat when saturated fat gives
-            more than 10%, high in sodium above 1 mg per kcal. FSSAI has not finalised its thresholds, so treat these as indicative.
-          </li>
           <li><strong>Blank means not found, never zero.</strong> Products without a value are left out of averages and charts.</li>
           <li><strong>Prices vary.</strong> MRP is as listed by a retailer and differs by city, pack and date. Price per 100 g is MRP ÷ pack size.</li>
           <li><strong>Biscuit types</strong> are grouped from the retailer’s type and, for Sweet &amp; Salted and Milk, the flavour. Sweet-and-salty crackers (such as Krackjack) count as Sweet &amp; Salted; plain salted crackers stay Crackers.</li>

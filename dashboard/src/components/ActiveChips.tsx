@@ -1,8 +1,6 @@
 import { activeCount, EMPTY, SUGAR_TAGS, type Filters, type SugarTag } from "../lib/filters";
 import { FLAGS, NUMERIC, SUGAR_SHORT, fmt, type NumericKey } from "../lib/fields";
 import { companyLabel } from "../lib/companies";
-import { termLabel } from "../lib/health";
-import { WARN_TAGS } from "../lib/filters";
 
 type Chip = { key: string; label: string; remove: (f: Filters) => Filters };
 
@@ -18,10 +16,6 @@ function chips(f: Filters, hideCompany?: boolean): Chip[] {
     ["type", "Type: ", (v: string) => v],
     ["flavour", "Flavour: ", (v: string) => v],
     ["basis", "Basis: ", (v: string) => v],
-    ["grade", "Grade ", (v: string) => v],
-    ["warn", "", (v: string) => WARN_TAGS[v as keyof typeof WARN_TAGS]?.label ?? v],
-    ["ing", "Contains: ", termLabel],
-    ["noing", "Free of: ", termLabel],
   ] as const;
   for (const [k, prefix, label] of lists) {
     if (k === "company" && hideCompany) continue;

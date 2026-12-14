@@ -7,11 +7,10 @@ import { ProductTable } from "../components/ProductTable";
 import { Select } from "../components/ui";
 import type { Product } from "../lib/types";
 
-type Sort = "grade" | "name" | "energy-asc" | "sugars-asc" | "sugars-desc" | "protein-desc" | "price-asc" | "company";
+type Sort = "name" | "energy-asc" | "sugars-asc" | "sugars-desc" | "protein-desc" | "price-asc" | "company";
 const SORTS: { value: Sort; label: string }[] = [
   { value: "company", label: "Company" },
   { value: "name", label: "Name" },
-  { value: "grade", label: "Best health grade" },
   { value: "energy-asc", label: "Lowest energy" },
   { value: "sugars-asc", label: "Lowest sugar %" },
   { value: "sugars-desc", label: "Highest sugar %" },
@@ -32,7 +31,6 @@ function sortRows(rows: Product[], sort: Sort): Product[] {
   const r = [...rows];
   switch (sort) {
     case "name": return r.sort((a, b) => a.name.localeCompare(b.name));
-    case "grade": return r.sort(by((p) => p.health?.points ?? null, 1));
     case "energy-asc": return r.sort(by((p) => p.energy, 1));
     case "sugars-asc": return r.sort(by((p) => p.sugars, 1));
     case "sugars-desc": return r.sort(by((p) => p.sugars, -1));

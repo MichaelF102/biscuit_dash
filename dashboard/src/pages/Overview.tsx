@@ -4,7 +4,7 @@ import { FilteredLayout } from "../components/FilteredLayout";
 import { Gallery, KpiRow } from "../components/products";
 import { Insights } from "../components/Insights";
 import {
-  GradeByCompany, IngredientsByCompany, WarningsByCompany, NutrientByCompany, NutrientHistogram, NutrientsByType, PalmOilPie, PriceBar, SugarLevelByCompany, SugarLevelPie, TopTen,
+  IngredientsByCompany, NutrientByCompany, NutrientHistogram, NutrientsByType, PalmOilPie, PriceBar, SugarLevelByCompany, SugarLevelPie, TopTen,
 } from "../components/charts/Charts";
 
 export function Overview() {
@@ -26,10 +26,6 @@ export function Overview() {
       <div className="grid gap-4 2xl:grid-cols-2">
         <SugarLevelByCompany rows={rows} setFilters={setFilters} />
         <NutrientByCompany rows={rows} setFilters={setFilters} />
-      </div>
-      <div className="grid gap-4 2xl:grid-cols-2">
-        <GradeByCompany rows={rows} setFilters={setFilters} />
-        <WarningsByCompany rows={rows} setFilters={setFilters} />
       </div>
       <NutrientsByType rows={rows} setFilters={setFilters} />
       <div className="grid gap-4 xl:grid-cols-2">

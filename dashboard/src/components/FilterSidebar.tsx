@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { activeCount, applyFilters, EMPTY, facet, SUGAR_TAG_KEYS, SUGAR_TAGS, WARN_TAG_KEYS, WARN_TAGS, type Filters } from "../lib/filters";
-import { GRADES, ING_PRESETS, termLabel, termRegex, type Grade } from "../lib/health";
-import { GradeLetter } from "./health";
+import { activeCount, applyFilters, EMPTY, facet, SUGAR_TAG_KEYS, SUGAR_TAGS, type Filters } from "../lib/filters";
 import { FLAGS, NUMERIC, RANGE_FILTERS, SUGAR_RANGES, unitText, type NumericKey } from "../lib/fields";
 import { companyColor, companyLabel } from "../lib/companies";
 import { extent, niceStep } from "../lib/stats";
@@ -100,90 +98,6 @@ function FlagRow({ flag, state, onChange }: { flag: FlagKey; state: "any" | "wit
   );
 }
 
-type Tri = "any" | "with" | "without";
-
-function TriRow({ name, label, count, state, onChange, labels = ["Any", "With", "Without"] }: {
-  name: string;
-  label: ReactNode;
-  count?: number;
-  state: Tri;
-  onChange: (s: Tri) => void;
-  labels?: [string, string, string];
-}) {
-  return (
-    <fieldset className="flex items-center justify-between gap-2">
-      <legend className="sr-only">{label}</legend>
-      <span className={`min-w-0 text-sm ${state !== "any" ? "font-semibold" : ""}`} aria-hidden>
-        {label}
-        {count != null && <span className="ml-1 text-xs font-normal text-faint tabular">{count}</span>}
-      </span>
-      <div className="flex shrink-0 overflow-hidden rounded-md border border-line text-xs">
-        {(["any", "with", "without"] as const).map((s, i) => (
-          <label key={s} className={`cursor-pointer px-2 py-1 ${state === s ? "bg-accent text-on-accent" : "bg-card text-muted hover:bg-soft"}`}>
-            <input type="radio" className="sr-only" name={name} checked={state === s} onChange={() => onChange(s)} />
-            {labels[i]}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-/** Ingredient text search: named presets (INS numbers and spellings) plus any typed word. */
-function IngredientSearch({ scope, filters, setFilters }: Pick<Props, "scope" | "filters" | "setFilters">) {
-  const [text, setText] = useState("");
-  const withIng = scope.filter((p) => p.ingredients);
-  const state = (t: string): Tri => (filters.ing.includes(t) ? "with" : filters.noing.includes(t) ? "without" : "any");
-  const set = (t: string, s: Tri) =>
-    setFilters((f) => ({
-      ...f,
-      ing: s === "with" ? [...f.ing.filter((x) => x !== t), t] : f.ing.filter((x) => x !== t),
-      noing: s === "without" ? [...f.noing.filter((x) => x !== t), t] : f.noing.filter((x) => x !== t),
-    }));
-  const count = (t: string) => {
-    const re = termRegex(t);
-    return withIng.filter((p) => re.test(p.ingredients!)).length;
-  };
-  const custom = [...filters.ing, ...filters.noing].filter((t) => !ING_PRESETS.some((x) => x.key === t));
-  const add = (mode: "with" | "without") => {
-    const t = text.trim().toLowerCase().replace(/\|/g, " ");
-    if (!t) return;
-    set(t, mode);
-    setText("");
-  };
-  return (
-    <>
-      <p className="text-xs text-faint">
-        Searches the full ingredient list ({withIng.length} of {scope.length} products have one). INS and E numbers are matched too.
-        “Contains” and “Free of” keep only products with a known list.
-      </p>
-      <div className="flex gap-1">
-        <input
-          type="search"
-          className="min-w-0 flex-1 rounded-md border border-line bg-card px-2 py-1 text-sm"
-          placeholder="e.g. ins 471, jaggery"
-          aria-label="Ingredient to search for"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && add("with")}
-        />
-        <button type="button" className="rounded-md border border-line px-2 text-xs hover:bg-soft disabled:opacity-40" disabled={!text.trim()} onClick={() => add("with")}>
-          Contains
-        </button>
-        <button type="button" className="rounded-md border border-line px-2 text-xs hover:bg-soft disabled:opacity-40" disabled={!text.trim()} onClick={() => add("without")}>
-          Free of
-        </button>
-      </div>
-      {custom.map((t) => (
-        <TriRow key={t} name={`ing-${t}`} label={`“${termLabel(t)}”`} count={count(t)} state={state(t)} onChange={(s) => set(t, s)} labels={["Any", "Contains", "Free of"]} />
-      ))}
-      {ING_PRESETS.map((x) => (
-        <TriRow key={x.key} name={`ing-${x.key}`} label={x.label} count={count(x.key)} state={state(x.key)} onChange={(s) => set(x.key, s)} labels={["Any", "Contains", "Free of"]} />
-      ))}
-    </>
-  );
-}
-
 export function FilterSidebar({ all, scope, filters, setFilters, hideCompany }: Props) {
   const [q, setQ] = useState(filters.q);
   useEffect(() => setQ(filters.q), [filters.q]);
@@ -205,8 +119,6 @@ export function FilterSidebar({ all, scope, filters, setFilters, hideCompany }: 
       flavour: facet(counted("flavour"), (p) => p.flavour),
       basis: facet(counted("basis"), (p) => p.dataBasis),
       sugar: SUGAR_TAG_KEYS.map((t) => ({ value: t, count: counted("sugar").filter(SUGAR_TAGS[t].test).length })),
-      grade: GRADES.map((g) => ({ value: g, count: counted("grade").filter((p) => p.health?.grade === g).length })),
-      warn: WARN_TAG_KEYS.map((w) => ({ value: w, count: counted("warn").filter(WARN_TAGS[w].test).length })),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [all, filters],
@@ -311,23 +223,6 @@ export function FilterSidebar({ all, scope, filters, setFilters, hideCompany }: 
         <MultiSelect options={facets.sugar} selected={filters.sugar} onChange={(sugar) => setFilters((f) => ({ ...f, sugar }))} render={(t) => SUGAR_TAGS[t as keyof typeof SUGAR_TAGS].label} />
         <p className="text-xs text-faint">Sweeteners: maltitol, sucralose, stevia and similar, from the ingredient list. Mostly added sugar: at least 90% of the sugar is added.</p>
       </Section>
-      <Section title="Health grade and warnings" count={filters.grade.length + filters.warn.length}>
-        <p className="text-xs text-faint">Nutri-Score-style grade from energy, sugar, saturated fat, sodium, fibre and protein per 100 g. Products without enough data have no grade.</p>
-        <MultiSelect
-          options={facets.grade}
-          selected={filters.grade}
-          onChange={(grade) => setFilters((f) => ({ ...f, grade }))}
-          render={(g) => (
-            <span className="inline-flex items-center gap-2">
-              <GradeLetter grade={g as Grade} size="xs" />
-              Grade {g}
-            </span>
-          )}
-        />
-        <p className="text-xs font-medium text-muted">Front-of-pack warnings</p>
-        <MultiSelect options={facets.warn} selected={filters.warn} onChange={(warn) => setFilters((f) => ({ ...f, warn }))} render={(w) => WARN_TAGS[w as keyof typeof WARN_TAGS].label} />
-        <p className="text-xs text-faint">On the energy-share basis of FSSAI’s draft: sugar or saturated fat over 10% of energy, sodium over 1 mg per kcal.</p>
-      </Section>
       <Section title="Brand" count={filters.brand.length}>
         <MultiSelect searchable options={facets.brand} selected={filters.brand} onChange={(brand) => setFilters((f) => ({ ...f, brand }))} />
       </Section>
@@ -341,10 +236,6 @@ export function FilterSidebar({ all, scope, filters, setFilters, hideCompany }: 
       <Section title="Nutrition and price" count={rangeCount}>
         <p className="text-xs text-faint">Nutrition is per 100 g. MRP is retailer-listed and varies by city.</p>
         {RANGE_FILTERS.filter((k) => !SUGAR_RANGES.includes(k)).map(slider)}
-      </Section>
-
-      <Section title="Ingredient search" count={filters.ing.length + filters.noing.length}>
-        <IngredientSearch scope={scope} filters={filters} setFilters={setFilters} />
       </Section>
 
       <Section title="Ingredients" count={filters.include.length + filters.exclude.length}>
