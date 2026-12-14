@@ -99,11 +99,6 @@ export function About() {
             rows per page and <em>Export filtered CSV</em>. Sort by company, name, lowest energy, lowest or highest sugar %,
             most protein, best health grade or cheapest per 100 g. The table has <em>Grade</em> and <em>High in</em> columns.
           </PageCard>
-          <PageCard to="/value" name="Value">
-            Value for money from MRP and pack size: a ranked list (cheapest per 100 g, most protein per ₹10, cheapest not high in sugar,
-            cheapest with grade A–C), sugar, protein and health score across budget, mid and premium price bands, and a chart of
-            which companies’ products lack an MRP.
-          </PageCard>
           <PageCard to="/compare" name="Compare">
             Up to four products side by side: a bar chart of the main nutrients and a table of every value, including price.
             Your choice is remembered in this browser.
