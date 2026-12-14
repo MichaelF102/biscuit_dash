@@ -35,10 +35,22 @@ export function ProductDrawer() {
       <div
         ref={panel}
         tabIndex={-1}
-        className="absolute inset-y-0 right-0 flex w-full max-w-xl flex-col bg-paper shadow-2xl outline-none"
+        className="absolute inset-y-0 right-0 flex w-full flex-col bg-paper shadow-2xl outline-none md:w-1/2 md:min-w-[36rem]"
       >
         <div className="flex items-center justify-between gap-2 border-b border-line bg-card px-4 py-3">
-          <CompanyBadge company={product.company} />
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={close}
+              className="flex shrink-0 items-center gap-1.5 rounded-md border border-line bg-paper px-3 py-1.5 text-sm font-medium text-ink hover:bg-soft"
+            >
+              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+              Back
+            </button>
+            <CompanyBadge company={product.company} />
+          </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -64,7 +76,7 @@ export function ProductDrawer() {
           </div>
 
           <div className="overflow-hidden rounded-xl border border-line bg-white">
-            <ProductImage product={product} eager className="aspect-[4/3]" />
+            <ProductImage product={product} eager zoomable className="aspect-[4/3]" />
             {product.imageCredit && (
               <p className="border-t border-line px-3 py-1.5 text-xs text-faint">
                 Image: {product.imageSourceUrl ? <a className="underline" href={product.imageSourceUrl} target="_blank" rel="noreferrer">{product.imageCredit}</a> : product.imageCredit}

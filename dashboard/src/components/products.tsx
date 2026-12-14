@@ -4,6 +4,7 @@ import { fmt, grams } from "../lib/fields";
 import { mean, values } from "../lib/stats";
 import { useCompare, useProductDrawer } from "../lib/hooks";
 import { CompanyBadge, EmptyState } from "./ui";
+import { ImageZoom } from "./ImageZoom";
 
 export function KpiRow({ rows, total }: { rows: Product[]; total: number }) {
   const companies = new Set(rows.map((p) => p.company)).size;
@@ -30,11 +31,48 @@ export function KpiRow({ rows, total }: { rows: Product[]; total: number }) {
   );
 }
 
-export function ProductImage({ product, className = "", eager = false }: { product: Product; className?: string; eager?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  const src = product.imagePath ? `${import.meta.env.BASE_URL}${product.imagePath}` : null;
+const imageSrc = (product: Product) => (product.imagePath ? `${import.meta.env.BASE_URL}${product.imagePath}` : null);
+
+function MagnifierIcon({ size = 16 }: { size?: number }) {
   return (
-    <div className={`relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-white ${className}`}>
+    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M21 21l-4.35-4.35M11 8v6M8 11h6" />
+    </svg>
+  );
+}
+
+/** Small magnifier button that opens the full-screen zoom viewer; place inside a `relative` container. */
+export function ZoomButton({ product, className = "" }: { product: Product; className?: string }) {
+  const [open, setOpen] = useState(false);
+  const src = imageSrc(product);
+  if (!src) return null;
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={`Magnify image of ${product.name}`}
+        title="Magnify image"
+        className={`absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-card/90 text-ink shadow-sm hover:bg-card hover:text-accent ${className}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
+      >
+        <MagnifierIcon />
+      </button>
+      {open && <ImageZoom src={src} alt={`${product.name} pack`} caption={`${product.company} · ${product.name}${product.sku ? ` · ${product.sku}` : ""}`} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+export function ProductImage({ product, className = "", eager = false, zoomable = false }: { product: Product; className?: string; eager?: boolean; zoomable?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+  const src = imageSrc(product);
+  const canZoom = zoomable && src && !failed;
+  return (
+    <div className={`group/img relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-white ${className}`}>
       {src && !failed ? (
         <img
           src={src}
@@ -54,6 +92,22 @@ export function ProductImage({ product, className = "", eager = false }: { produ
           </svg>
           <span className="text-xs">No image</span>
         </div>
+      )}
+      {canZoom && (
+        <>
+          <button
+            type="button"
+            aria-label={`Magnify image of ${product.name}`}
+            title="Click to magnify"
+            className="absolute inset-0 cursor-zoom-in"
+            onClick={() => setZoomed(true)}
+          >
+            <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-card/90 text-ink shadow-sm group-hover/img:text-accent">
+              <MagnifierIcon />
+            </span>
+          </button>
+          {zoomed && <ImageZoom src={src} alt={`${product.name} pack`} caption={`${product.company} · ${product.name}${product.sku ? ` · ${product.sku}` : ""}`} onClose={() => setZoomed(false)} />}
+        </>
       )}
     </div>
   );
@@ -75,9 +129,12 @@ export function ProductCard({ product }: { product: Product }) {
   const inCompare = compare.ids.includes(product.id);
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-line bg-card transition-shadow hover:shadow-md">
-      <button type="button" className="text-left" onClick={() => open(product)} aria-label={`Open ${product.name}`}>
-        <ProductImage product={product} className="border-b border-line" />
-      </button>
+      <div className="relative">
+        <button type="button" className="block w-full text-left" onClick={() => open(product)} aria-label={`Open ${product.name}`}>
+          <ProductImage product={product} className="border-b border-line" />
+        </button>
+        {product.hasImage && <ZoomButton product={product} className="sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100" />}
+      </div>
       <div className="flex flex-1 flex-col gap-2 p-3">
         <div className="flex items-start justify-between gap-2">
           <CompanyBadge company={product.company} small />

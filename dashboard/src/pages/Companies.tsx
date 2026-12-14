@@ -33,7 +33,7 @@ export function Companies() {
               className="group overflow-hidden rounded-xl border border-line bg-card hover:shadow-md"
             >
               <div className="grid grid-cols-3 gap-px border-b border-line bg-line">
-                {pics.map((p) => <ProductImage key={p.id} product={p} />)}
+                {pics.map((p) => <ProductImage key={p.id} product={p} zoomable />)}
                 {Array.from({ length: 3 - pics.length }, (_, i) => <div key={i} className="aspect-[4/3] bg-soft" />)}
               </div>
               <div className="space-y-2 p-4">

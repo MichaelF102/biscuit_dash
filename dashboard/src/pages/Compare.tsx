@@ -48,7 +48,7 @@ export function Compare() {
         {items.map((p, i) => (
           <div key={p.id} className="overflow-hidden rounded-xl border-2 bg-card" style={{ borderColor: SLOT[i] }}>
             <button type="button" className="block w-full" onClick={() => open(p)} aria-label={`Open ${p.name}`}>
-              <ProductImage product={p} className="border-b border-line" />
+              <ProductImage product={p} zoomable className="border-b border-line" />
             </button>
             <div className="space-y-1 p-3">
               <CompanyBadge company={p.company} small />
